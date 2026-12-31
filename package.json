@@ -1,0 +1,14 @@
+{
+  "name": "stb-panel-client-remote-ssh-multi",
+  "private": true,
+  "version": "1.0.0",
+  "description": "STB Panel Client-Remote SSH-Multi — Client-side aaPanel-inspired multi-STB control dashboard over SSH/SFTP",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c cyan,green \"npm.cmd --prefix server run dev\" \"npm.cmd --prefix client run dev\"",
+    "build": "npm.cmd --prefix server run build && npm.cmd --prefix client run build",
+    "start": "npm.cmd --prefix server run start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
