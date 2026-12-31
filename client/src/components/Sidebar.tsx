@@ -14,6 +14,7 @@ import {
   Layers,
   Network,
   Plus,
+  Puzzle,
   Server,
   Settings,
   Terminal,
@@ -53,6 +54,7 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'terminal', label: 'Terminal', icon: Terminal },
   { id: 'files', label: 'Files', icon: FolderOpen },
   { id: 'docker', label: 'Docker', icon: Container },
+  { id: 'plugins', label: 'Plugins', icon: Puzzle },
   { id: 'cron', label: 'Cron & Security', icon: Clock },
   { id: 'settings', label: 'Servers & Settings', icon: Settings },
 ];

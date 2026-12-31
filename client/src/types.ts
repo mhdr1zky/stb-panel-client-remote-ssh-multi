@@ -24,6 +24,7 @@ export type NavTab =
   | 'health'
   | 'files'
   | 'docker'
+  | 'plugins'
   | 'services'
   | 'network'
   | 'storage'
@@ -564,4 +565,81 @@ export interface ProcessItem {
   comm: string;
   args: string;
   protected: boolean;
+}
+
+export type StackMode = 'web' | 'casaos' | 'hybrid';
+
+export interface WebCasaOsConfig {
+  casaosPort: number;
+  usbMount?: string;
+  bootDefault: 'keep' | StackMode;
+  rememberContainers: boolean;
+  lastContainers: string[];
+  lastMode?: StackMode;
+  webServices: string[];
+  casaosServices: string[];
+  legacyScriptPath?: string;
+  dockerDataRoot?: string;
+}
+
+export interface WebCasaOsLiveProbe {
+  os: string;
+  arch: string;
+  memTotalBytes: number;
+  memAvailBytes: number;
+  rootDisk: {
+    sizeBytes: number;
+    usedBytes: number;
+    availBytes: number;
+    usePercent: number;
+  };
+  usbMounts: Array<{
+    mount: string;
+    sizeBytes: number;
+    usedBytes: number;
+    availBytes: number;
+    usePercent: number;
+  }>;
+  helperInstalled: boolean;
+  switchPanelPath?: string | null;
+  switchPanelKind?: 'none' | 'legacy' | 'plugin';
+  cliBackupExists?: boolean;
+  dockerInstalled: boolean;
+  casaosInstalled: boolean;
+  nginxInstalled: boolean;
+  mariadbInstalled: boolean;
+  phpFpmUnit: string;
+  services: {
+    nginx: string;
+    mariadb: string;
+    docker: string;
+    casaos: string;
+  };
+  casaosPort: number | null;
+  dockerDataRoot: string | null;
+  runningContainers: string[];
+  legacyScripts: string[];
+  casaosUnits: string[];
+  busyPorts: Array<{ port: number; address: string; process: string }>;
+  warnings: string[];
+  activeMode: 'web' | 'casaos' | 'hybrid' | 'idle';
+}
+
+export interface PluginItem {
+  id: string;
+  name: string;
+  shortName: string;
+  version: string;
+  category: 'stack' | 'network' | 'storage' | 'system';
+  description: string;
+  requirements: string[];
+  comingSoon?: boolean;
+  installed: boolean;
+  enabled: boolean;
+  status: 'not_installed' | 'disabled' | 'active' | 'coming_soon';
+  installedAt: string | null;
+  updatedAt: string | null;
+  config: WebCasaOsConfig | Record<string, unknown>;
+  live: WebCasaOsLiveProbe | null;
+  probeError: string | null;
 }

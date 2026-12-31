@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Activity,
+  ArrowLeftRight,
   Brush,
   Clock,
   Container,
@@ -40,6 +41,7 @@ interface HomePageProps {
   history: MetricHistoryPoint[];
   error: string | null;
   busyKey: string | null;
+  activeStackMode?: 'web' | 'casaos' | 'hybrid' | 'idle' | null;
   onSetGovernor: (gov: string) => void;
   onQuickPower: (action: PowerAction) => void;
   onServiceAction: (unit: string, action: ServiceAction) => void;
@@ -52,6 +54,7 @@ export function HomePage({
   history,
   error,
   busyKey,
+  activeStackMode,
   onSetGovernor,
   onQuickPower,
   onServiceAction,
@@ -124,6 +127,26 @@ export function HomePage({
 
   return (
     <div className="space-y-5">
+      {activeStackMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-cyan-200">
+            <ArrowLeftRight className="h-4 w-4 text-cyan-400" />
+            <span>
+              Plugin <strong>Web ↔ CasaOS</strong> aktif — Mode saat ini:{' '}
+              <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-bold uppercase tracking-wider text-cyan-100">
+                {activeStackMode}
+              </span>
+            </span>
+          </div>
+          <button
+            onClick={() => onNavigate('plugins')}
+            className="rounded-lg border border-cyan-400/40 bg-cyan-500/15 px-2.5 py-1 text-[11px] font-semibold text-cyan-100 transition hover:bg-cyan-500/25"
+          >
+            Switch Mode
+          </button>
+        </div>
+      )}
+
       {error && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
           Peringatan koneksi: {error} (menampilkan data terakhir)

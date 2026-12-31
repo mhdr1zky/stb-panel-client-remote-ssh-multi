@@ -5,7 +5,7 @@ import { Router } from 'express';
 import { DATA_DIR } from '../utils/crypto';
 
 const router = Router();
-const FILES = ['devices.json', 'deployments.json', 'backups.json', 'alerts.json'];
+const FILES = ['devices.json', 'deployments.json', 'backups.json', 'alerts.json', 'plugins.json'];
 
 function deriveKey(passphrase: string, salt: Buffer): Buffer {
   return crypto.scryptSync(passphrase, salt, 32);

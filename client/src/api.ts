@@ -22,14 +22,18 @@ import type {
   NetworkInsights,
   NginxSiteSummary,
   OpenPortItem,
+  PluginItem,
   PowerAction,
   ProcessItem,
   ServiceAction,
   ServiceItem,
+  StackMode,
   StorageAnalysis,
   StorageDisksResponse,
   SystemMetrics,
   TestConnectionResponse,
+  WebCasaOsConfig,
+  WebCasaOsLiveProbe,
   WebRootCandidate,
 } from './types';
 
@@ -597,6 +601,75 @@ export const api = {
       device: DeviceProfile;
     }>(`/api/devices/${encodeURIComponent(id)}/security/setup-ssh-key`, {
       method: 'POST',
+    }),
+  // Plugins Manager
+  listPlugins: (id: string) =>
+    request<{ plugins: PluginItem[] }>(`/api/devices/${encodeURIComponent(id)}/plugins`),
+  getWebCasaOsPreflight: (id: string) =>
+    request<WebCasaOsLiveProbe>(
+      `/api/devices/${encodeURIComponent(id)}/plugins/web-casaos/preflight`
+    ),
+  installPlugin: (
+    id: string,
+    pluginId: string,
+    payload?: {
+      usbMount?: string;
+      casaosPort?: number;
+      installDocker?: boolean;
+      installCasaos?: boolean;
+      configureDockerUsb?: boolean;
+      adoptLegacyPath?: string;
+    }
+  ) =>
+    request<{ ok: true; live?: WebCasaOsLiveProbe; output: string }>(
+      `/api/devices/${encodeURIComponent(id)}/plugins/${encodeURIComponent(pluginId)}/install`,
+      { method: 'POST', body: JSON.stringify(payload || {}) }
+    ),
+  enablePlugin: (id: string, pluginId: string) =>
+    request<{ ok: true }>(
+      `/api/devices/${encodeURIComponent(id)}/plugins/${encodeURIComponent(pluginId)}/enable`,
+      { method: 'POST' }
+    ),
+  disablePlugin: (id: string, pluginId: string, switchToWeb = false) =>
+    request<{ ok: true; output?: string }>(
+      `/api/devices/${encodeURIComponent(id)}/plugins/${encodeURIComponent(pluginId)}/disable`,
+      { method: 'POST', body: JSON.stringify({ switchToWeb }) }
+    ),
+  deletePlugin: (
+    id: string,
+    pluginId: string,
+    payload?: { purgeApps?: boolean; confirmText?: string }
+  ) =>
+    request<{ ok: true; output: string }>(
+      `/api/devices/${encodeURIComponent(id)}/plugins/${encodeURIComponent(pluginId)}`,
+      { method: 'DELETE', body: JSON.stringify(payload || {}) }
+    ),
+  switchWebCasaOsMode: (
+    id: string,
+    payload: { mode: StackMode; dropCache?: boolean; updateBoot?: boolean }
+  ) =>
+    request<{
+      ok: true;
+      mode: StackMode;
+      live: WebCasaOsLiveProbe;
+      config: WebCasaOsConfig;
+      ramDeltaBytes: number;
+      output: string;
+    }>(`/api/devices/${encodeURIComponent(id)}/plugins/web-casaos/switch`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateWebCasaOsConfig: (
+    id: string,
+    payload: Partial<WebCasaOsConfig> & { applyBootDefault?: boolean }
+  ) =>
+    request<{
+      ok: true;
+      live: WebCasaOsLiveProbe | null;
+      output: string;
+    }>(`/api/devices/${encodeURIComponent(id)}/plugins/web-casaos/config`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
     }),
 };
 

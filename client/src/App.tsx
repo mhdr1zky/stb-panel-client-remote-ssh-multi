@@ -17,6 +17,7 @@ import { FleetPage } from './pages/FleetPage';
 import { HealthPage } from './pages/HealthPage';
 import { HomePage } from './pages/HomePage';
 import { NetworkPage } from './pages/NetworkPage';
+import { PluginsPage } from './pages/PluginsPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StoragePage } from './pages/StoragePage';
@@ -46,6 +47,7 @@ export default function App() {
   const [activeDeviceId, setActiveDeviceId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [filesInitialPath, setFilesInitialPath] = useState<string | null>(null);
+  const [activeStackMode, setActiveStackMode] = useState<'web' | 'casaos' | 'hybrid' | 'idle' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [metrics, setMetrics] = useState<SystemMetrics | null>(null);
@@ -105,6 +107,28 @@ export default function App() {
   }, [activeDeviceId]);
 
   const activeDevice = devices.find((d) => d.id === activeDeviceId) || null;
+
+  const refreshActiveStackMode = useCallback(async (devId: string | null) => {
+    if (!devId) {
+      setActiveStackMode(null);
+      return;
+    }
+    try {
+      const res = await api.listPlugins(devId);
+      const wc = res.plugins.find((p) => p.id === 'web-casaos');
+      if (wc && wc.installed && wc.enabled && wc.live) {
+        setActiveStackMode(wc.live.activeMode);
+      } else {
+        setActiveStackMode(null);
+      }
+    } catch {
+      setActiveStackMode(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshActiveStackMode(activeDeviceId);
+  }, [activeDeviceId, refreshActiveStackMode]);
 
   // Live metrics WebSocket stream
   useEffect(() => {
@@ -368,6 +392,7 @@ export default function App() {
               history={history}
               error={metricsError}
               busyKey={busyKey}
+              activeStackMode={activeStackMode}
               onSetGovernor={handleSetGovernor}
               onQuickPower={handleQuickPower}
               onServiceAction={handleServiceAction}
@@ -418,6 +443,12 @@ export default function App() {
             />
           ) : activeTab === 'docker' && activeDevice ? (
             <DockerPage deviceId={activeDevice.id} onNotify={notify} />
+          ) : activeTab === 'plugins' && activeDevice ? (
+            <PluginsPage
+              deviceId={activeDevice.id}
+              onNotify={notify}
+              onPluginsChanged={() => void refreshActiveStackMode(activeDevice.id)}
+            />
           ) : activeTab === 'cron' && activeDevice ? (
             <CronPage
               device={activeDevice}
